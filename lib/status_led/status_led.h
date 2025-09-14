@@ -10,17 +10,35 @@ extern "C" {
 #endif
 
 
-typedef struct {
-  int pin;
-  int state;
-} led_status;
+class StatusLed {
+public:
+    enum Color {
+        OFF,
+        RED,
+        GREEN
+    };
 
-extern led_status red_led_struct;
-extern led_status green_led_struct;
+    StatusLed(uint8_t redPin, uint8_t greenPin);
+    
+    void begin();
+    void onRed();
+    void onGreen();
+    void off();
+    void toggle();
+    void blinkRed(uint16_t duration);
+    void blinkGreen(uint16_t duration);
+    void flashSuccess();  // green-green
+    void flashError();    // red-red
+    void flashStartup();  // red-green-red
+    Color currentColor() const;
 
-void status_led_init();
-void led_toggle(led_status* colour);
-void led_flip();
+private:
+    uint8_t redPin_;
+    uint8_t greenPin_;
+    Color state_;
+
+    void updatePins();
+};
 
 #ifdef __cplusplus
 }

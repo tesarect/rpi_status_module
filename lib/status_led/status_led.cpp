@@ -1,28 +1,60 @@
 #include "status_led.h"
-#include "status_led_config.h"
 
-// Define the LED status structs
-led_status red_led_struct = { LED_RED_PIN, LOW };
-led_status green_led_struct = { LED_GREEN_PIN, LOW };
+StatusLed::StatusLed(uint8_t redPin, uint8_t greenPin)
+    : redPin_(redPin), greenPin_(greenPin), state_(OFF) {}
 
-void status_led_init() {
-    pinMode(red_led_struct.pin, OUTPUT);
-    pinMode(green_led_struct.pin, OUTPUT);
+void StatusLed::begin() {
+    pinMode(redPin_, OUTPUT);
+    pinMode(greenPin_, OUTPUT);
+    off();
 }
 
-void led_toggle(led_status* l) {
-    l->state = !(l->state);
-    digitalWrite(l->pin, l->state);
+void StatusLed::onRed()    { state_ = RED; updatePins(); }
+void StatusLed::onGreen()  { state_ = GREEN; updatePins(); }
+void StatusLed::off()      { state_ = OFF; updatePins(); }
+
+void StatusLed::toggle() {
+    state_ = (state_ == RED) ? GREEN : RED;
+    updatePins();
 }
 
-void led_flip() {
-    if (red_led_struct.state == HIGH) {
-        red_led_struct.state = LOW;
-        green_led_struct.state = HIGH;
-    } else {
-        green_led_struct.state = LOW;
-        red_led_struct.state = HIGH;
-    }
-    digitalWrite(green_led_struct.pin, green_led_struct.state);
-    digitalWrite(red_led_struct.pin, red_led_struct.state);
+void StatusLed::updatePins() {
+    digitalWrite(redPin_, (state_ == RED) ? HIGH : LOW);
+    digitalWrite(greenPin_, (state_ == GREEN) ? HIGH : LOW);
+}
+
+void StatusLed::blinkRed(uint16_t duration) {
+    onRed();
+    delay(duration);
+    off();
+}
+
+void StatusLed::blinkGreen(uint16_t duration) {
+    onGreen();
+    delay(duration);
+    off();
+}
+
+void StatusLed::flashSuccess() {
+    blinkGreen(100);
+    delay(100);
+    blinkGreen(100);
+}
+
+void StatusLed::flashError() {
+    blinkRed(200);
+    delay(100);
+    blinkRed(200);
+}
+
+void StatusLed::flashStartup() {
+    blinkRed(100);
+    delay(100);
+    blinkGreen(100);
+    delay(100);
+    blinkRed(100);
+}
+
+StatusLed::Color StatusLed::currentColor() const {
+    return state_;
 }
